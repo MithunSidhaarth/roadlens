@@ -2,3 +2,4 @@ node_modules/
 _shot.cjs
 package.json
 package-lock.json
+.vercel
