@@ -111,7 +111,8 @@ h1 em{font-style:italic;color:var(--accent)}
 /* result */
 .result-wrap{display:grid;grid-template-columns:1.55fr .85fr;height:calc(100vh - 73px);min-height:640px}
 .map-col{position:relative;background:var(--ink-2)}
-#map{position:absolute;inset:0}
+#map{position:absolute;inset:0;background:#111312}
+.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.82) contrast(.92) saturate(.55)}
 .map-legend{
   position:absolute;left:20px;bottom:20px;z-index:500;display:flex;gap:16px;flex-wrap:wrap;
   background:rgba(11,12,11,.82);border:1px solid var(--line);border-radius:12px;padding:10px 14px;

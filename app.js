@@ -173,8 +173,8 @@
   function drawMap(uniq, track) {
     if (!map) {
       map = L.map('map', { zoomControl: false, attributionControl: true, scrollWheelZoom: true });
-      L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        attribution: '&copy; OpenStreetMap contributors &copy; CARTO', maxZoom: 20
+      L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors', maxZoom: 19, className: 'basemap'
       }).addTo(map);
       L.control.zoom({ position: 'topright' }).addTo(map);
     }
