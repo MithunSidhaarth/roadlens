@@ -134,17 +134,28 @@
     });
     var perKm = uniq.length / km;
     var index = Math.round(100 * (1 - Math.exp(-(sev / km) / 45)));
+    var meanConf = uniq.length ? uniq.reduce(function (s, u) { return s + u.score; }, 0) / uniq.length : 0;
+    var weak = uniq.length === 0 || meanConf < 0.30;
+    var notice = document.getElementById('notice');
+    if (weak) {
+      notice.hidden = false;
+      document.getElementById('noticeBody').textContent = uniq.length === 0
+        ? 'No defect passed the confidence threshold in ' + nFrames + ' frames. The clip may be too short, filmed too far from the road, or too dark. A longer clip at a steady speed gives the detector more to work with.'
+        : 'The detector found ' + uniq.length + ' candidate defect' + (uniq.length > 1 ? 's' : '') + ' but the average confidence is only ' + meanConf.toFixed(2) + '. That is below the level where these are worth showing as findings, so they are listed below but not drawn on the map. Treat this clip as inconclusive.';
+    } else {
+      notice.hidden = true;
+    }
 
     document.getElementById('routeName').textContent = name;
     document.getElementById('statUniq').textContent = uniq.length;
     document.getElementById('statKm').textContent = km.toFixed(2);
     document.getElementById('statRate').textContent = Math.round(perKm);
     document.getElementById('statFrames').textContent = nFrames;
-    document.getElementById('scoreVal').textContent = index;
+    document.getElementById('scoreVal').textContent = weak ? '—' : index;
     var ring = document.getElementById('scoreRing');
     var deg = Math.round(index / 100 * 360);
-    ring.style.background = 'conic-gradient(' + (index > 55 ? '#ff5a1f' : index > 28 ? '#f5b02e' : '#6fd3a2') + ' ' + deg + 'deg, var(--line) ' + deg + 'deg)';
-    document.getElementById('scoreLabel').textContent = index > 55 ? 'Heavy damage load' : index > 28 ? 'Moderate damage load' : 'Light damage load';
+    ring.style.background = weak ? 'var(--line)' : 'conic-gradient(' + (index > 55 ? '#ff5a1f' : index > 28 ? '#f5b02e' : '#6fd3a2') + ' ' + deg + 'deg, var(--line) ' + deg + 'deg)';
+    document.getElementById('scoreLabel').textContent = weak ? 'Inconclusive' : index > 55 ? 'Heavy damage load' : index > 28 ? 'Moderate damage load' : 'Light damage load';
     var mapEl = document.getElementById('mAPval'); if (mapEl) mapEl.textContent = window.__MAP50 || '—';
 
     var bd = document.getElementById('breakdown'); bd.innerHTML = '';
@@ -166,7 +177,7 @@
       list.appendChild(el);
     });
 
-    drawMap(uniq, track);
+    drawMap(weak ? [] : uniq, track);
     document.getElementById('stage-result').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
