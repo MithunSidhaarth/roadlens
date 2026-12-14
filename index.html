@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RoadLens — road damage, mapped from one drive</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d="M12 2.5c3.4 0 6 2.6 6 5.9 0 4.4-6 13.1-6 13.1S6 12.8 6 8.4c0-3.3 2.6-5.9 6-5.9z" fill="none" stroke="currentColor" stroke-width="1.4"/>
+      <circle cx="12" cy="8.6" r="2.1" fill="currentColor"/>
+    </svg>
+    <span>RoadLens</span>
+  </div>
+  <nav class="topnav">
+    <a href="#how">How it works</a>
+    <a href="#data">The data</a>
+  </nav>
+</header>
+
+<main>
+  <section id="stage-hero" class="stage">
+    <div class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">Mini project · road condition survey</p>
+        <h1>Every pothole on your route,<br><em>found from a single drive.</em></h1>
+        <p class="lede">A phone on the dashboard records the road. A detector trained on Indian road imagery finds cracks and potholes frame by frame, tags each one to a position on the route, and folds repeat sightings into one marker per defect.</p>
+        <div class="cta-row">
+          <button id="sampleBtn" class="btn primary">Run the sample drive</button>
+          <label class="btn ghost">Upload a clip<input id="fileInput" type="file" accept="video/*" hidden></label>
+        </div>
+        <p class="micro">Runs on your device. No upload, no server, no API key.</p>
+      </div>
+      <aside class="drop-card" id="dropzone">
+        <div class="drop-inner">
+          <span class="drop-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="26" height="26"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </span>
+          <p class="drop-title">Drop a drive here</p>
+          <p class="drop-sub">MP4 or MOV, 5–60 seconds, filmed through a windscreen</p>
+          <p class="drop-meta">Optional: a <span class="mono">.gpx</span> track alongside it for real positions</p>
+        </div>
+      </aside>
+    </div>
+    <div class="hero-strip">
+      <div class="strip-item"><span class="mono big" id="stripFrames">42</span><span>frames sampled</span></div>
+      <div class="strip-item"><span class="mono big">4</span><span>damage classes</span></div>
+      <div class="strip-item"><span class="mono big" id="stripMap">1</span><span>map per route</span></div>
+      <div class="strip-item"><span class="mono big">0</span><span>frames sent to a server</span></div>
+    </div>
+  </section>
+
+  <section id="stage-run" class="stage" hidden>
+    <div class="run-wrap">
+      <div class="run-head">
+        <p class="eyebrow">Reading the road</p>
+        <h2 id="runTitle">Sample drive · 14 seconds</h2>
+      </div>
+      <div class="run-grid">
+        <div class="run-video">
+          <video id="video" playsinline muted preload="auto"></video>
+          <div class="scanline"></div>
+        </div>
+        <div class="run-side">
+          <div class="progress"><div class="progress-bar" id="progressBar"></div></div>
+          <p class="mono" id="runStatus">0 / 42 frames</p>
+          <div class="live-stats">
+            <div><span class="mono big" id="liveDets">0</span><span>detections</span></div>
+            <div><span class="mono big" id="liveUniq">0</span><span>unique defects</span></div>
+          </div>
+          <div class="live-feed" id="liveFeed"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stage-result" class="stage" hidden>
+    <div class="result-wrap">
+      <div class="map-col">
+        <div id="map"></div>
+        <div class="map-legend">
+          <span><i class="dot d40"></i>Pothole</span>
+          <span><i class="dot d20"></i>Alligator crack</span>
+          <span><i class="dot d00"></i>Longitudinal crack</span>
+          <span><i class="dot d10"></i>Transverse crack</span>
+        </div>
+      </div>
+      <aside class="panel">
+        <p class="eyebrow">Route report</p>
+        <h2 id="routeName">Sample drive</h2>
+        <div class="score-block">
+          <div class="score-ring" id="scoreRing"><span class="mono" id="scoreVal">0</span></div>
+          <div class="score-copy">
+            <p class="score-label" id="scoreLabel">Road condition index</p>
+            <p class="score-note" id="scoreNote">Lower is better. Weighted by defect type and size.</p>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div><span class="mono big" id="statUniq">0</span><span>unique defects</span></div>
+          <div><span class="mono big" id="statKm">0.0</span><span>km surveyed</span></div>
+          <div><span class="mono big" id="statRate">0</span><span>defects / km</span></div>
+          <div><span class="mono big" id="statFrames">0</span><span>frames read</span></div>
+        </div>
+        <div class="breakdown" id="breakdown"></div>
+        <div class="list-head"><span>Defects on this route</span><span class="mono" id="listCount"></span></div>
+        <div class="dets" id="dets"></div>
+        <button class="btn ghost wide" id="againBtn">Run another clip</button>
+      </aside>
+    </div>
+  </section>
+
+  <section id="how" class="band">
+    <div class="band-inner">
+      <h2 class="band-title">How it works</h2>
+      <ol class="steps">
+        <li><span class="mono step-n">01</span><h3>Sample the drive</h3><p>Frames are pulled from the clip at a fixed interval and scaled to 256 px, the size the detector was trained at.</p></li>
+        <li><span class="mono step-n">02</span><h3>Detect damage</h3><p>A single-stage detector looks at each frame and returns boxes with a class and a confidence. It was trained on RDD2022 Indian road imagery.</p></li>
+        <li><span class="mono step-n">03</span><h3>Fold and map</h3><p>Detections within a few metres of each other are merged, so one pothole seen in twenty frames becomes one marker, not twenty.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="data" class="band alt">
+    <div class="band-inner two-col">
+      <div>
+        <h2 class="band-title">The data behind it</h2>
+        <p>Trained on the Indian subset of <strong>RDD2022</strong>, the Road Damage Dataset released for the CRDDC'2022 IEEE BigData Cup: 7,706 annotated road images at 720×720, with 6,831 boxes across four damage classes.</p>
+        <p>Held-out results are measured on a split of that set, blocked by frame sequence so neighbouring frames never sit on both sides.</p>
+      </div>
+      <div class="data-facts">
+        <div><span class="mono big" id="mAPval">—</span><span>held-out mAP@0.5</span></div>
+        <div><span class="mono big">7,706</span><span>training images</span></div>
+        <div><span class="mono big">6,831</span><span>annotated defects</span></div>
+        <div><span class="mono big">1,137</span><span>held-out images</span></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="foot">
+    <p>Built for a BMSCE mini-project review. A screening and survey aid: it flags candidates for a road agency to inspect, and does not replace an engineer's assessment.</p>
+    <p class="fine">Imagery: RDD2022 (Arya et al.), used under its research terms with citation. Sample clip frames are consecutive frames from that dataset. The sample route is illustrative; RDD2022 does not publish capture coordinates.</p>
+  </footer>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="js/infer.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
