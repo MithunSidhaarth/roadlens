@@ -54,7 +54,7 @@
       <tbody>
         <tr><th>Architecture</th><td>single stage, depthwise-separable backbone, stride-8 head, 4 anchors</td></tr>
         <tr><th>Classes</th><td><span class="mono">D00</span> longitudinal crack &middot; <span class="mono">D10</span> transverse crack &middot; <span class="mono">D20</span> alligator crack &middot; <span class="mono">D40</span> pothole</td></tr>
-        <tr><th>Held-out mAP@0.5</th><td><span class="mono" id="mAPval">—</span> on 1,137 frame-blocked images</td></tr>
+        <tr><th>Held-out mAP@0.5</th><td><span class="mono" id="mAPval">—</span> on the 1,137 frame-blocked images, 1,108 annotated defects</td></tr>
         <tr><th>Trained on</th><td>RDD2022, India subset: 7,706 images, 6,831 annotated defects</td></tr>
         <tr><th>Runs</th><td>plain JavaScript over exported weights, on the device that recorded the clip</td></tr>
       </tbody>
@@ -151,6 +151,7 @@
       <h2 class="band-title">Data</h2>
       <p>RDD2022, the Road Damage Dataset released for the CRDDC'2022 IEEE BigData Cup. The Indian subset holds 7,706 annotated road images at 720&times;720. Only the four official classes are kept; the road-marking labels in the same files are dropped.</p>
       <p>Results are measured on a held-out split blocked by frame sequence, so neighbouring frames of the same stretch never sit on both sides. The sample clip is drawn from that dataset, and its route is illustrative: RDD2022 does not publish capture coordinates.</p>
+      <p>Two runs on that split, scored by the same evaluation code. The 256&nbsp;px model this page runs scores <span class="mono">0.0207</span> mAP@0.5 and <span class="mono">0.0060</span> at 0.5:0.95. A 640&nbsp;px, 20-epoch run on a T4 scored <span class="mono">0.0114</span> and <span class="mono">0.0036</span>: more resolution and a longer schedule did not help a model this small, and pothole is the only class that held up. Those weights are in the repository as an experiment and are not the ones this page runs.</p>
     </div>
     <table class="spec tight">
       <caption>Split</caption>
@@ -172,6 +173,7 @@
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="js/infer.js"></script>
+<script>window.__MAP50 = '0.0207';</script>
 <script src="app.js"></script>
 </body>
 </html>
